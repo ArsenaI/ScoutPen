@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>ScoutPen — Autonomous Pentesting (Non‑profit by Alex)</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --bg-2:#0f172a;
+      --card:#111a2f;
+      --muted:#a9b3c7;
+      --text:#f5f7ff;
+      --accent:#7c5cff;
+      --accent-2:#4d8cff;
+      --ok:#6be675;
+      --warn:#ffd166;
+      --bad:#ff5c7a;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;background:linear-gradient(180deg,#0a0f1f 0%, #0b1020 60%, #0a0f1f 100%);color:var(--text);font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial;}
+    a{color:var(--accent)}
+    .container{max-width:1200px;margin:0 auto;padding:0 24px}
+    header{position:sticky;top:0;backdrop-filter:saturate(150%) blur(6px);background:rgba(11,16,32,.7);border-bottom:1px solid rgba(255,255,255,.06);z-index:10}
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:16px 0}
+    .logo{display:flex;align-items:center;gap:12px}
+    .logo-badge{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;font-weight:700}
+    .nav a{color:var(--muted);text-decoration:none;margin:0 12px}
+    .cta{padding:10px 16px;border-radius:10px;background:var(--accent);color:white;text-decoration:none;box-shadow:var(--shadow)}
+    .hero{padding:80px 0 40px;display:grid;grid-template-columns:1.1fr 0.9fr;gap:40px;align-items:center}
+    h1{font-size:46px;line-height:1.1;margin:0 0 12px}
+    .sub{color:var(--muted);max-width:52ch}
+    .btns{margin-top:20px;display:flex;gap:12px;flex-wrap:wrap}
+    .btn{padding:12px 18px;border-radius:12px;border:1px solid rgba(255,255,255,.08);text-decoration:none;color:var(--text)}
+    .btn.primary{background:var(--accent)}
+    /* dashboard mock */
+    .mock{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
+    .mock .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;color:var(--muted)}
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .agent{background:#0c1629;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:12px;display:flex;justify-content:space-between;align-items:center}
+    .toggle{width:40px;height:22px;background:#243148;border-radius:999px;position:relative}
+    .toggle::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#6b7280;transition:.2s}
+    .agent.on .toggle{background:linear-gradient(135deg,var(--accent),var(--accent-2))}
+    .agent.on .toggle::after{left:21px;background:white}
+    .log{background:#0a1427;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:12px;margin-top:12px;height:150px;overflow:auto;font:12px/1.4 ui-monospace,Menlo,Consolas}
+    /* Differ section */
+    .section{padding:48px 0}
+    h2{font-size:28px;margin:0 0 12px}
+    .diff{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+    .card{background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+    .kickers{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:16px}
+    .kicker{background:#0c1629;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:12px}
+    .kicker b{display:block;margin-bottom:6px}
+    /* Features split list */
+    .split{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+    ul{margin:12px 0 0 18px;color:var(--muted)}
+    li{margin:6px 0}
+    /* AI Chat */
+    .chat-btn{position:fixed;right:24px;bottom:24px;background:linear-gradient(135deg,var(--accent),var(--accent-2));border:none;color:white;padding:12px 14px;border-radius:999px;box-shadow:var(--shadow);cursor:pointer}
+    .chat{position:fixed;right:24px;bottom:84px;width:320px;background:var(--card);border:1px solid rgba(255,255,255,.08);border-radius:16px;box-shadow:var(--shadow);display:none}
+    .chat header{position:relative;background:none;border:none}
+    .chat .title{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+    .chat .messages{padding:12px;height:220px;overflow:auto;font:13px/1.4 ui-monospace,Menlo,Consolas;background:#0a1427}
+    .chat .input{display:flex;gap:8px;padding:12px}
+    .chat input{flex:1;border-radius:10px;border:1px solid rgba(255,255,255,.08);background:#0f172a;color:var(--text);padding:10px}
+    .chat .send{background:var(--accent);border:none;color:white;border-radius:10px;padding:10px 12px;cursor:pointer}
+    footer{padding:28px 0;color:var(--muted);border-top:1px solid rgba(255,255,255,.08);text-align:center;margin-top:40px}
+    @media (max-width: 960px){
+      .hero{grid-template-columns:1fr}
+      .diff,.split{grid-template-columns:1fr}
+      .kickers{grid-template-columns:1fr 1fr}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="logo">
+        <div class="logo-badge">S</div>
+        <strong>ScoutPen</strong><span style="color:var(--muted)">— Non‑profit by Alex</span>
+      </div>
+      <nav>
+        <a href="#how">How it works</a>
+        <a href="#differ">How we differ</a>
+        <a href="#features">Features</a>
+        <a class="cta" href="#">Get Started</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>Autonomous Pentesting — Simple. Safe. Powerful.</h1>
+        <p class="sub">Run automated security checks, get <b>replayable proof</b>, and learn — all from your browser. Built for students and small teams; ethics-first.</p>
+        <div class="btns">
+          <a class="btn primary" href="#">Start Free Lab</a>
+          <a class="btn" href="#demo">See Demo</a>
+        </div>
+      </div>
+
+      <div class="mock" aria-label="dashboard mock">
+        <div class="top"><span>Running • Local Lab</span><span style="color:var(--muted)">AI Assisted</span></div>
+        <div class="grid">
+          <div class="agent on"><span>Nmap</span><div class="toggle"></div></div>
+          <div class="agent"><span>Header Check</span><div class="toggle"></div></div>
+          <div class="agent"><span>Dir Finder</span><div class="toggle"></div></div>
+          <div class="agent"><span>Auth Replay</span><div class="toggle"></div></div>
+        </div>
+        <div class="log">
+          $ start scan --target http://juice.local<br/>
+          Nmap: open 80/tcp (http)<br/>
+          Header: missing HSTS<br/>
+          Dir: /admin found (302)<br/>
+          Report: 1 High, 1 Medium, 1 Low<br/>
+        </div>
+      </div>
+    </section>
+
+    <section id="differ" class="section">
+      <h2>How we differ</h2>
+      <div class="diff">
+        <div class="card">
+          <p style="color:var(--muted)">Most automated pentest tools are powerful but closed and hard to learn. ScoutPen adds transparency and education so anyone can practice safely.</p>
+          <div class="kickers">
+            <div class="kicker">
+              <b>Built‑in Safe Lab</b>
+              Launch a local vulnerable app to practice — no permission needed.
+            </div>
+            <div class="kicker">
+              <b>Open Python Agent SDK</b>
+              Add your own checks with a tiny function. Learn by doing.
+            </div>
+            <div class="kicker">
+              <b>Replayable Proof</b>
+              Every finding ships with curl commands & a Docker replay file.
+            </div>
+            <div class="kicker">
+              <b>Permission Gate</b>
+              Real targets require a confirmed scope for ethical testing.
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <b>What this means for you</b>
+          <ul>
+            <li>Teachers and reviewers can reproduce your results easily.</li>
+            <li>You can extend the platform without asking anyone.</li>
+            <li>Safe defaults prevent risky mistakes while you learn.</li>
+            <li>Looks and feels like a modern pro platform.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <h2>Features</h2>
+      <div class="split">
+        <div class="card">
+          <b>What top tools do well</b>
+          <ul>
+            <li>Run many checks automatically</li>
+            <li>Prioritize real risks (not noise)</li>
+            <li>Enterprise‑grade reports</li>
+          </ul>
+        </div>
+        <div class="card">
+          <b>What we add</b>
+          <ul>
+            <li><b>Lab‑first & safe by default</b></li>
+            <li><b>Open agent SDK</b> (Python)</li>
+            <li><b>Replayable PoCs</b> (evidence you can share)</li>
+            <li><b>Permission gate</b> & audit trail</li>
+            <li><b>AI chatbot guidance</b> for setup & remediation</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <button class="chat-btn" id="chatToggle">AI Chatbot</button>
+  <div class="chat" id="chatBox" aria-label="AI chatbot mock">
+    <div class="title">AI Assistant — Ask Alex</div>
+    <div class="messages" id="msgs">
+      <div>&gt; How do I start safely?</div>
+      <div style="color:var(--ok)">Use the Free Lab. Add target <i>http://juice.local</i> and run Header Check.</div>
+    </div>
+    <div class="input">
+      <input id="chatInput" placeholder="Type a question (mock)">
+      <button class="send" id="sendBtn">Send</button>
+    </div>
+  </div>
+
+  <footer>
+    Non‑profit project by Alex — For learning & research only. Only test systems you own or have permission to test.
+  </footer>
+
+  <script>
+    // Simple mock chat interactions
+    const toggle = document.getElementById('chatToggle');
+    const box = document.getElementById('chatBox');
+    const msgs = document.getElementById('msgs');
+    const input = document.getElementById('chatInput');
+    const send = document.getElementById('sendBtn');
+    toggle.addEventListener('click',()=>{ box.style.display = (box.style.display==='block'?'none':'block'); });
+    send.addEventListener('click',()=>{
+      if(!input.value.trim()) return;
+      const q = document.createElement('div'); q.textContent = '> ' + input.value;
+      msgs.appendChild(q);
+      const a = document.createElement('div'); a.style.color='var(--muted)';
+      a.textContent = 'This is a mock. In the real app, an AI helper would answer here.';
+      msgs.appendChild(a);
+      msgs.scrollTop = msgs.scrollHeight;
+      input.value='';
+    });
+  </script>
+</body>
+</html>
